@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuentos Interactivos</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#667eea,#764ba2) fixed;min-height:100vh;color:#333}
+[hidden]{display:none!important}
+nav{background:rgba(255,255,255,.95);padding:14px 24px;display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center}
+nav h1{color:#4f5fc4;font-size:1.5rem}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.boton{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 18px;background:#ececf3;color:#333;cursor:pointer}
+button:hover{filter:brightness(.95)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #ffcf4a;outline-offset:2px}
+.principal{background:#4f5fc4;color:#fff}
+.peligro{color:#a3212f}
+main{max-width:1100px;margin:0 auto;padding:28px 20px}
+main>h2{color:#fff;font-size:1.7rem;margin-bottom:20px}
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+.pack{background:#fff;border-radius:15px;overflow:hidden;display:flex;flex-direction:column}
+.portada{font-size:64px;text-align:center;padding:24px;background:#eceefb}
+.pack div.cuerpo{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.pack p{line-height:1.5;color:#555;flex:1}
+.pack small{color:#555;font-size:.95rem}
+.hoja{background:#fff;border-radius:18px;padding:clamp(22px,5vw,44px);max-width:760px;margin:0 auto}
+.hoja h2{color:#4f5fc4;font-size:1.8rem;margin-bottom:6px}
+.dato{color:#666;margin-bottom:20px}
+.texto{font-size:1.15rem;line-height:1.8;white-space:pre-line;margin-bottom:24px;overflow-wrap:anywhere}
+.moraleja{background:#f3f4fc;padding:18px;border-radius:10px;margin-bottom:22px;line-height:1.6}
+.pie{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+label{display:block;font-weight:600;margin:16px 0 6px}
+input,textarea,select{width:100%;font:inherit;padding:11px;border:2px solid #cfd2e4;border-radius:10px;background:#fff;color:#333}
+textarea{min-height:200px;line-height:1.6;resize:vertical}
+#aviso{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#22243a;color:#fff;padding:12px 20px;border-radius:10px;max-width:90vw}
+</style>
+</head>
+<body>
+<nav><h1>🎭 Cuentos Interactivos</h1><div class="fila" id="menu"></div></nav>
+<main id="vista"></main>
+<div id="aviso" role="status" hidden></div>
+<input type="file" id="archivo" accept=".json,application/json" hidden>
+<script>
+const BASE = [
+ {
+  "id": "base-0",
+  "nombre": "Esopo",
+  "descripcion": "Fábulas atribuidas a Esopo, en versiones breves.",
+  "portada": "🐢",
+  "historias": [
+   {
+    "titulo": "La Liebre y la Tortuga",
+    "texto": "Una liebre se burlaba de las cortas patas y lentitud al caminar de una tortuga. Pero ésta, riéndose, le replicó:\n\n\"Puede que seas veloz como el viento, pero yo te ganaré en una carrera.\"\n\nLa liebre, totalmente segura de que aquello era imposible, aceptó el reto, y propusieron a la zorra que señalara el camino y la meta.\n\nLlegado el día de la carrera, arrancaron ambas al mismo tiempo. La tortuga nunca dejó de caminar y, a su paso lento pero constante, avanzaba tranquila hacia la meta.\n\nEn cambio, la liebre, que a ratos se echaba a descansar en el camino, se quedó dormida. Cuando despertó, y moviéndose lo más veloz que pudo, vio como la tortuga había llegado ya a la meta, y descansaba tranquila en una piedra.",
+    "moraleja": "No subestimes a los demás. La constancia y el trabajo duro pueden vencer a la rapidez y la arrogancia.",
+    "dificultad": "facil"
+   },
+   {
+    "titulo": "El León y el Ratón",
+    "texto": "Un ratón despertó accidentalmente a un león que dormía. El león, molesto, lo atrapó con su poderosa garra. El ratoncillo, aterrorizado, le pidió que lo dejara ir:\n\n\"Por favor, déjame ir y algún día te devolveré el favor.\"\n\nEl león se rió de la idea de que un ratón tan pequeño pudiera ayudarlo alguna vez, pero lo dejó ir.\n\nDías después, el león quedó atrapado en una red de cazadores. Sus rugidos llenaban el bosque, pero no podía liberarse. El ratón escuchó sus rugidos, corrió hacia él y comenzó a roer las cuerdas de la red hasta que el león pudo escapar.",
+    "moraleja": "Incluso los más pequeños pueden ayudar a los más grandes. No subestimes a nadie por su tamaño.",
+    "dificultad": "facil"
+   },
+   {
+    "titulo": "La Zorra y las Uvas",
+    "texto": "Una zorra hambrienta vio unos deliciosos racimos de uvas colgando de una vid alta. Las uvas parecían maduras y jugosas, perfectas para saciar su hambre.\n\nLa zorra saltó y saltó con todas sus fuerzas, intentando alcanzarlas, pero estaban demasiado altas. Después de muchos intentos fallidos, finalmente se dio por vencida.\n\nMientras se alejaba, se giró y dijo con desdén: \"Probablemente no están maduras. Seguro que están muy agrias y no valen la pena.\"",
+    "moraleja": "Es fácil despreciar lo que no podemos obtener. No justifiques tus fracasos culpando a las circunstancias.",
+    "dificultad": "medio"
+   },
+   {
+    "titulo": "El Pastor Mentiroso",
+    "texto": "Un joven pastor cuidaba las ovejas de su pueblo en la colina. Para divertirse, decidió hacer una broma a los aldeanos.\n\n\"¡Un lobo! ¡Un lobo!\" gritó con todas sus fuerzas.\n\nLos aldeanos subieron corriendo con palos y herramientas para ayudar, pero al llegar encontraron al pastor riéndose. No había ningún lobo.\n\nDías después, volvió a gritar \"¡Un lobo! ¡Un lobo!\" Una vez más, los aldeanos corrieron a ayudar, y una vez más encontraron que era una mentira.\n\nPoco tiempo después, un lobo de verdad apareció y comenzó a atacar a las ovejas. El pastor gritó desesperadamente pidiendo ayuda, pero esta vez nadie vino. Los aldeanos pensaron que era otra broma.\n\nEl lobo se llevó varias ovejas mientras el pastor lloraba sin que nadie acudiera en su ayuda.",
+    "moraleja": "Quien miente y engaña una vez, pierde la confianza de los demás. Cuando realmente necesite ayuda, nadie le creerá.",
+    "dificultad": "medio"
+   }
+  ]
+ },
+ {
+  "id": "base-1",
+  "nombre": "Hermanos Grimm",
+  "descripcion": "Un cuento recogido por Jacob y Wilhelm Grimm, en versión breve.",
+  "portada": "🏠",
+  "historias": [
+   {
+    "titulo": "Hansel y Gretel",
+    "texto": "Hansel y Gretel vivían con su padre leñador y su madrastra en el borde de un gran bosque. La familia era muy pobre y apenas tenían comida.\n\nUna noche, la madrastra convenció al padre de abandonar a los niños en el bosque. Hansel escuchó el plan y llenó sus bolsillos de piedritas blancas.\n\nAl día siguiente, mientras los llevaban al bosque, Hansel fue dejando caer las piedritas para marcar el camino. Cuando los abandonaron, siguieron las piedritas de vuelta a casa.\n\nLa madrastra se enojó al verlos regresar. En el segundo intento, Hansel solo tenía pan para marcar el camino, pero los pájaros se comieron las migas.\n\nPerdidos en el bosque, encontraron una casa hecha de dulces y galletas. Hambrientos, comenzaron a comer. De repente, salió una anciana que parecía amable.\n\n\"Entren, queridos niños,\" les dijo dulcemente. Pero era una bruja malvada que planeaba comérselos.\n\nEncerró a Hansel en una jaula y obligó a Gretel a trabajar como sirvienta. Cada día, la bruja revisaba si Hansel estaba lo suficientemente gordo para comérselo.\n\nPero Hansel era listo y le mostraba un huesito en lugar de su dedo. La bruja, que tenía mala vista, se impacientó.\n\nUn día, preparó el horno para cocinar a Hansel. Le pidió a Gretel que verificara si estaba lo suficientemente caliente. Gretel, inteligentemente, fingió no saber cómo hacerlo.\n\nCuando la bruja se asomó para mostrarle, Gretel la empujó dentro del horno y cerró la puerta.\n\nLos niños encontraron tesoros en la casa de la bruja y regresaron a casa. Su padre lloró de alegría al verlos. La madrastra había muerto, y vivieron felices y prósperos por el resto de sus días.",
+    "moraleja": "La inteligencia y el trabajo en equipo pueden vencer cualquier peligro. Los hermanos que se apoyan mutuamente pueden superar las adversidades más grandes.",
+    "dificultad": "dificil"
+   }
+  ]
+ },
+ {
+  "id": "base-2",
+  "nombre": "Hans Christian Andersen",
+  "descripcion": "Un cuento del autor danés, en versión breve.",
+  "portada": "🦢",
+  "historias": [
+   {
+    "titulo": "El Patito Feo",
+    "texto": "En una granja, una mamá pata empollaba sus huevos. Uno por uno nacieron patitos amarillos y adorables, pero el último huevo era más grande y tardó más en abrirse.\n\nCuando finalmente nació, todos se sorprendieron. Era gris, grande y diferente a sus hermanos. Los otros animales de la granja se burlaban de él llamándolo \"el patito feo.\"\n\n\"¡Qué criatura tan extraña!\" decían las gallinas. \"No pareces un pato,\" se burlaban los otros patitos. Hasta su propia mamá a veces deseaba que fuera diferente.\n\nTriste y solo, el patito decidió irse de la granja. Viajó por campos y lagos, siempre siendo rechazado por su apariencia. El invierno fue especialmente duro, y casi muere de frío y hambre.\n\nCuando llegó la primavera, el patito vio su reflejo en el agua por primera vez en mucho tiempo. Para su sorpresa, ya no era gris y feo. Se había convertido en un hermoso cisne blanco.\n\nOtros cisnes nadaron hacia él con alegría, aceptándolo como uno de los suyos. Los niños en el parque lo señalaban diciendo: \"¡Mira qué cisne tan hermoso!\"\n\nEl patito, ahora cisne, se dio cuenta de que nunca había sido feo, solo diferente. Había nacido siendo un cisne, no un pato, y finalmente encontró su lugar en el mundo.",
+    "moraleja": "No juzgues a otros por su apariencia. Todos somos diferentes y especiales a nuestra manera. Lo que otros llaman defectos pueden ser nuestras mayores fortalezas.",
+    "dificultad": "medio"
+   }
+  ]
+ }
+];
+const CLAVE = 'cuentos-interactivos';
+const NIVELES = {facil: 'Fácil', medio: 'Medio', dificil: 'Difícil'};
+const $ = id => document.getElementById(id);
+let mios = leer();
+
+function leer() {
+  try { return limpiar(JSON.parse(localStorage.getItem(CLAVE)) || []); } catch { return []; }
+}
+function guardar() {
+  try { localStorage.setItem(CLAVE, JSON.stringify(mios)); return true; }
+  catch { avisar('El navegador no permitió guardar. Usa "Guardar copia" para no perder tus cuentos.'); return false; }
+}
+// Solo pasan los campos conocidos, porque los packs pueden venir de otra persona.
+function limpiar(lista) {
+  const t = (v, n) => String(v ?? '').slice(0, n);
+  return (Array.isArray(lista) ? lista : []).filter(p => p && p.nombre && Array.isArray(p.historias)).map(p => ({
+    id: nuevoId(), nombre: t(p.nombre, 80), descripcion: t(p.descripcion, 300), portada: t(p.portada || '📖', 8),
+    historias: p.historias.filter(h => h && h.titulo && h.texto).map(h => ({
+      titulo: t(h.titulo, 120), texto: t(h.texto, 50000), moraleja: t(h.moraleja, 1000),
+      dificultad: Object.hasOwn(NIVELES, h.dificultad) ? h.dificultad : 'medio'}))
+  }));
+}
+function nuevoId() { return 'mio-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function el(etiqueta, props = {}, ...hijos) {
+  const e = Object.assign(document.createElement(etiqueta), props);
+  e.append(...hijos.filter(h => h != null && h !== false));
+  return e;
+}
+const boton = (texto, alPulsar, clase = '') => el('button', {type: 'button', className: clase, onclick: alPulsar}, texto);
+function avisar(texto) {
+  $('aviso').textContent = texto; $('aviso').hidden = false;
+  clearTimeout(avisar.t); avisar.t = setTimeout(() => $('aviso').hidden = true, 4500);
+}
+function mostrar(menu, ...contenido) {
+  $('menu').replaceChildren(...menu); $('vista').replaceChildren(...contenido); scrollTo(0, 0);
+}
+
+function biblioteca() {
+  mostrar([
+    boton('Escribir un cuento', () => escribir(), 'principal'),
+    boton('Abrir copia', () => $('archivo').click()),
+    mios.length ? boton('Guardar copia', copia) : ''
+  ],
+  el('h2', {}, 'Elige un pack'),
+  el('div', {className: 'packs'}, ...[...BASE, ...mios].map(p => el('article', {className: 'pack'},
+    el('div', {className: 'portada', ariaHidden: 'true'}, p.portada),
+    el('div', {className: 'cuerpo'},
+      el('h3', {}, p.nombre), el('p', {}, p.descripcion),
+      el('small', {}, p.historias.length === 1 ? '1 historia' : p.historias.length + ' historias'),
+      boton('Leer', () => leerCuento(p, 0), 'principal'))))));
+}
+
+function leerCuento(p, i) {
+  const h = p.historias[i], mio = mios.includes(p), ultima = i === p.historias.length - 1;
+  const moraleja = el('p', {className: 'moraleja', hidden: true}, el('strong', {}, 'Moraleja: '), h.moraleja);
+  const ver = boton('¿Qué enseña? Piénsalo y mira la moraleja', () => { moraleja.hidden = false; ver.hidden = true; });
+  mostrar([boton('Volver a los packs', biblioteca)],
+    el('article', {className: 'hoja'},
+      el('h2', {}, h.titulo),
+      el('p', {className: 'dato'}, `${p.nombre} · Historia ${i + 1} de ${p.historias.length} · ${NIVELES[h.dificultad]}`),
+      el('div', {className: 'texto'}, h.texto),
+      h.moraleja && el('div', {style: 'margin-bottom:22px'}, ver, moraleja),
+      el('div', {className: 'pie'},
+        el('div', {className: 'fila'},
+          i > 0 && boton('Anterior', () => leerCuento(p, i - 1)),
+          mio && boton('Editar', () => escribir(p, i)),
+          mio && boton('Borrar', () => borrar(p, i), 'peligro')),
+        boton(ultima ? 'Terminar' : 'Siguiente historia', () => ultima ? biblioteca() : leerCuento(p, i + 1), 'principal'))));
+}
+
+function borrar(p, i) {
+  const [h] = p.historias.splice(i, 1);
+  const vacio = !p.historias.length, lugar = mios.indexOf(p);
+  if (vacio) mios.splice(lugar, 1);
+  guardar(); biblioteca();
+  avisar(`Borré "${h.titulo}". `);
+  $('aviso').append(boton('Deshacer', () => {
+    p.historias.splice(i, 0, h);
+    if (vacio) mios.splice(lugar, 0, p);
+    guardar(); $('aviso').hidden = true; biblioteca();
+  }));
+}
+
+function escribir(p, i) {
+  const h = p ? p.historias[i] : {titulo: '', texto: '', moraleja: '', dificultad: 'facil'};
+  const campo = (id, texto, control) => [el('label', {htmlFor: id}, texto), Object.assign(control, {id})];
+  const f = el('form', {className: 'hoja'},
+    el('h2', {}, p ? 'Editar cuento' : 'Escribir un cuento'),
+    ...campo('pack', 'Pack', el('input', {value: p ? p.nombre : (mios.at(-1)?.nombre ?? 'Mis cuentos'), required: true, maxLength: 80})),
+    ...campo('titulo', 'Título', el('input', {value: h.titulo, required: true, maxLength: 120})),
+    ...campo('texto', 'Cuento', el('textarea', {value: h.texto, required: true, maxLength: 50000})),
+    ...campo('moraleja', 'Moraleja (opcional)', el('input', {value: h.moraleja, maxLength: 1000})),
+    ...campo('dificultad', 'Dificultad', el('select', {}, ...Object.entries(NIVELES).map(([v, t]) => new Option(t, v, false, v === h.dificultad)))),
+    el('div', {className: 'pie', style: 'margin-top:24px'}, boton('Cancelar', biblioteca),
+      el('button', {type: 'submit', className: 'principal'}, 'Guardar')));
+  f.onsubmit = e => {
+    e.preventDefault();
+    const v = id => $(id).value.trim();
+    if (!v('pack') || !v('titulo') || !v('texto')) return avisar('Faltan el pack, el título o el cuento.');
+    const nuevo = {titulo: v('titulo'), texto: v('texto'), moraleja: v('moraleja'), dificultad: $('dificultad').value};
+    let destino = mios.find(x => x.nombre === v('pack'));
+    if (p && destino === p) p.historias[i] = nuevo;
+    else {
+      if (!destino) mios.push(destino = {id: nuevoId(), nombre: v('pack'), descripcion: 'Cuentos escritos por ti.', portada: '✏️', historias: []});
+      destino.historias.push(nuevo);
+      if (p) { p.historias.splice(i, 1); mios = mios.filter(x => x.historias.length); }
+    }
+    const bien = guardar(); biblioteca(); if (bien) avisar('Cuento guardado en este navegador.');
+  };
+  mostrar([], f); $('titulo').focus();
+}
+
+function copia() {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(mios, null, 2)], {type: 'application/json'}));
+  el('a', {href: url, download: 'mis-cuentos.json'}).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+$('archivo').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  let nuevos = [];
+  try { nuevos = limpiar(JSON.parse(await f.text())).filter(p => p.historias.length); } catch {}
+  if (!nuevos.length) return avisar('Ese archivo no tiene cuentos que pueda abrir.');
+  mios.push(...nuevos);
+  const bien = guardar(); biblioteca(); if (bien) avisar(`Agregué ${nuevos.length === 1 ? '1 pack' : nuevos.length + ' packs'}.`);
+};
+biblioteca();
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+PRESENTACION PARA STAND - INSTRUCCIONES
+=======================================
+
+UNA GALERIA
+  Copia tus imagenes (jpg, png, webp, gif, heic del iPhone...), videos (mp4) y musica (mp3)
+  en esta carpeta (o en subcarpetas cualquiera). Deja vacias galeria-1 y galeria-2.
+
+DOS GALERIAS LADO A LADO (una sola ventana, un solo televisor)
+  Pon las fotos y videos de la izquierda en "galeria-1" y los de la derecha en "galeria-2".
+  Cada una puede tener su propio logo.png. La musica puede ir en la carpeta principal.
+  El texto de cada galeria (www...) se cambia en index.html, seccion AJUSTES > galerias.
+  Las dos galerias nunca pasan videos al mismo tiempo: asi no se cruzan los audios ni se
+  satura el equipo.
+  NO abras dos copias en dos ventanas: duplica el trabajo del computador y se pone lento.
+
+ARRANCAR
+  - WINDOWS: doble clic en INICIAR.bat. Abre Chrome o Edge en pantalla completa, con sonido.
+    Para salir: Alt+F4.
+  - MAC: doble clic en INICIAR.command. Si el Mac lo bloquea: clic derecho > Abrir.
+    Para salir: Cmd+Q.
+  - SIN LANZADOR: abre index.html en Chrome o Edge, pulsa "Elegir carpeta" (o arrastra
+    la carpeta a la pantalla) y luego "Comenzar".
+  Cada vez que agregues o quites archivos, vuelve a abrir INICIAR (rehace la lista).
+
+TECLAS
+  Flecha derecha / izquierda = siguiente / anterior (las dos galerias)
+  D / A = siguiente / anterior solo en la galeria izquierda
+  L / J = siguiente / anterior solo en la galeria derecha
+  Espacio = pausa | F = pantalla completa | M = sonido si/no | O = elegir otra carpeta
+
+FOTOS HEIC
+  NO borres heic2any.min.js: es el que convierte las fotos .heic. Tardan unos segundos en
+  prepararse y se van sumando a la secuencia; si son muchas, conviene pasarlas a JPG.
+
+AJUSTES (al inicio del bloque <script> de index.html)
+  Segundos por imagen, collages, intensidad del fondo, volumen de videos y musica,
+  textos y posiciones de logo y texto.
+
+CONSEJO: prueba todo en el equipo real antes de la feria.

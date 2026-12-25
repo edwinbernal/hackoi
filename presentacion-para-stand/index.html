@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presentación del stand</title>
+<style>
+  :root { --fondo: #07080c; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; color: #fff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body.sin-cursor, body.sin-cursor * { cursor: none !important; }
+
+  /* Cada galería vive en su propio panel (uno a pantalla completa, o dos lado a lado) */
+  .panel { position: fixed; overflow: hidden; background: var(--fondo); container-type: size; }
+  .panel > .amb { position: absolute; left: -10%; top: -10%; width: 120%; height: 120%;
+    opacity: 0; transition: opacity 1.6s ease; pointer-events: none; }
+  .panel > .bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .panel > .velo { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(7,8,12,0) 35%, rgba(7,8,12,.75) 100%); }
+  .panel > .escena { position: absolute; inset: 0; perspective: 1400px; pointer-events: none; }
+
+  .slide { position: absolute; left: 50%; top: 50%; will-change: transform, opacity;
+    border-radius: 6px; box-shadow: 0 16px 44px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08); }
+  .slide .marco { width: 100%; height: 100%; overflow: hidden; border-radius: inherit; }
+  .slide canvas, .slide video { width: 100%; height: 100%; display: block; object-fit: cover; background: #000; }
+  .slide.polaroid { background: #f7f5f0; padding: 1.2cqmin 1.2cqmin 5cqmin; border-radius: 3px; }
+  .slide.polaroid .marco { border-radius: 0; }
+
+  .panel .logo { position: absolute; z-index: 20; width: clamp(60px, 13cqmin, 230px); height: auto;
+    filter: drop-shadow(0 4px 14px rgba(0,0,0,.6)); }
+  .panel .web { position: absolute; z-index: 21; pointer-events: none; color: #fff;
+    font-family: "Arial Black", "Segoe UI Black", "Helvetica Neue", Arial, system-ui, sans-serif; font-weight: 900;
+    line-height: .95; letter-spacing: -.01em;
+    text-shadow: 0 2px 0 rgba(0,0,0,.45), 0 4px 18px rgba(0,0,0,.9), 0 0 4px rgba(0,0,0,.95); }
+  .panel .web span { display: block; }
+  .panel .web .l1 { font-size: clamp(16px, min(3.6cqmin, 3.8cqw), 56px); opacity: .92; }
+  .panel .web .l2 { font-size: clamp(24px, min(6.4cqmin, 6.6cqw), 104px); }
+  .panel .arriba-derecha, .panel .abajo-derecha { text-align: right; }
+  .panel .arriba-derecha { top: 3cqmin; right: 3.5cqmin; }
+  .panel .arriba-izquierda { top: 3cqmin; left: 3.5cqmin; }
+  .panel .abajo-derecha { bottom: 3cqmin; right: 3.5cqmin; }
+  .panel .abajo-izquierda { bottom: 3cqmin; left: 3.5cqmin; }
+
+  #inicio { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; text-align: center;
+    background: radial-gradient(circle at 50% 40%, #1b2030, #07080c 70%); padding: 24px; }
+  #inicio.visible { display: grid; }
+  #inicio h1 { font-size: clamp(26px, 4.5vmin, 54px); font-weight: 700; letter-spacing: -.02em; margin-bottom: 14px; }
+  #inicio p { color: #aab; font-size: clamp(14px, 2vmin, 19px); max-width: 680px; line-height: 1.5; margin: 0 auto 28px; }
+  #inicio button { font: inherit; font-size: clamp(16px, 2.4vmin, 22px); font-weight: 600; color: #07080c;
+    background: #fff; border: 0; border-radius: 999px; padding: 16px 36px; cursor: pointer; margin: 6px;
+    box-shadow: 0 10px 40px rgba(255,255,255,.15); transition: transform .2s; }
+  #inicio button:hover { transform: scale(1.04); }
+  #inicio button[hidden] { display: none; }
+  #btnComenzar { background: #ff7a1a; color: #fff; }
+  #estado { margin-top: 18px; color: #dde; font-size: clamp(14px, 1.9vmin, 18px); min-height: 1.5em; line-height: 1.6; }
+  #inicio small { display: block; margin-top: 26px; color: #778; font-size: 13px; line-height: 1.8; }
+  #inicio kbd { background: #222838; border-radius: 4px; padding: 1px 6px; color: #ccd; }
+
+  #aviso { position: fixed; left: 50%; bottom: 4vmin; transform: translateX(-50%); z-index: 40;
+    background: rgba(0,0,0,.75); padding: 10px 20px; border-radius: 999px;
+    font-size: 15px; opacity: 0; transition: opacity .4s; pointer-events: none; white-space: nowrap; }
+  #aviso.visible { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="aviso"></div>
+
+<div id="inicio">
+  <div>
+    <h1>Presentación del stand</h1>
+    <p>Elige la carpeta donde están las imágenes y los videos. Si dentro hay carpetas <b>galeria-1</b> y <b>galeria-2</b>
+       con contenido, se muestran las dos galerías lado a lado.</p>
+    <button id="btnCarpeta">Elegir carpeta</button>
+    <button id="btnComenzar" hidden>▶ Comenzar</button>
+    <input id="inputCarpeta" type="file" webkitdirectory directory multiple hidden>
+    <div id="estado">También puedes arrastrar la carpeta y soltarla aquí.</div>
+    <small>
+      Para que arranque sin clics, abre <b>INICIAR.bat</b> (Windows) o <b>INICIAR.command</b> (Mac).<br>
+      <kbd>←</kbd> <kbd>→</kbd> anterior / siguiente (las dos galerías) · <kbd>A</kbd> <kbd>D</kbd> solo la izquierda · <kbd>J</kbd> <kbd>L</kbd> solo la derecha<br>
+      <kbd>Espacio</kbd> pausa · <kbd>F</kbd> pantalla completa · <kbd>M</kbd> sonido · <kbd>O</kbd> otra carpeta
+    </small>
+  </div>
+</div>
+
+<!-- Convertidor de fotos .heic (iPhone) para Chrome/Edge. Funciona sin internet. -->
+<script src="heic2any.min.js"></script>
+<!-- La lista la genera el lanzador. Si no existe, se pide la carpeta. -->
+<script src="lista.js" charset="utf-8"></script>
+<script>
+/* ==================== AJUSTES ==================== */
+const AJUSTES = {
+  segundosPorImagen: 6,          // tiempo que cada imagen queda en primer plano
+  collageCada: 6,                // cada cuántas imágenes aparece un collage de 3 (0 = nunca)
+  opacidadFondo: 1,              // 0 a 1.5: intensidad de las miniaturas del fondo
+  volumenVideos: 1,              // 0 a 1
+  volumenMusica: 0.6,            // 0 a 1: canciones de fondo (mp3, m4a, ogg, wav en la carpeta)
+  musicaDuranteVideos: 0,        // volumen de la música mientras suena un video (0 = se silencia)
+  mezclar: true,                 // orden aleatorio en cada vuelta
+  tamañoMaximo: 0.86,            // fracción del panel que ocupa la imagen principal
+
+  // --- UNA SOLA GALERÍA (todo lo que haya en la carpeta) ---
+  textoWeb: [],   // una línea por elemento; [] para ocultarlo
+  posicionTexto: 'abajo-izquierda',         // arriba-derecha, arriba-izquierda, abajo-derecha, abajo-izquierda
+  posicionLogo: 'arriba-derecha',
+
+  // --- DOS GALERÍAS LADO A LADO ---
+  // Se activa solo si las dos subcarpetas existen y tienen fotos o videos.
+  // Cada subcarpeta puede tener su propio logo.png. La música puede ir en cualquier parte.
+  galerias: [
+    { carpeta: 'galeria-1', textoWeb: [], posicionTexto: 'abajo-izquierda', posicionLogo: 'arriba-izquierda' },
+    { carpeta: 'galeria-2', textoWeb: [], posicionTexto: 'abajo-derecha',   posicionLogo: 'arriba-derecha' },
+  ],
+};
+/* ================================================= */
+
+const EXT_IMG = ['jpg','jpeg','png','gif','webp','bmp','avif','svg','jfif','heic','heif'];
+const EXT_HEIC = ['heic','heif'];
+const EXT_VID = ['mp4','webm','m4v','mov'];
+const EXT_AUD = ['mp3','m4a','aac','ogg','oga','wav','flac','opus'];
+const $ = s => document.querySelector(s);
+const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+const ext = n => (n.split('.').pop() || '').toLowerCase();
+const nombreBase = n => n.split('/').pop().toLowerCase();
+const esLogo = n => /^logo[\w\- ]*\.(png|svg|webp|jpe?g|gif)$/i.test(nombreBase(n));
+const pausaReal = ms => new Promise(r => setTimeout(r, ms));
+const DPR_IMG = Math.min(window.devicePixelRatio || 1, 2);
+
+let paneles = [];
+let canciones = [];
+let urlsTemporales = [];
+let iniciado = false, pausado = false, sonidoBloqueado = false;
+let generacion = 0;   // cambia cada vez que se carga otra carpeta; detiene los ciclos viejos
+
+function aviso(texto, ms = 3500) {
+  const a = $('#aviso'); a.textContent = texto; a.classList.add('visible');
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('visible'), ms);
+}
+function ajustar(w, h, maxW, maxH) { const s = Math.min(maxW / w, maxH / h); return { w: Math.round(w * s), h: Math.round(h * s) }; }
+
+/* ---------- carga y decodificación de imágenes (reducidas al tamaño de pantalla) ---------- */
+function cargarImagen(url) {
+  return new Promise((res, rej) => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(im); im.onerror = rej; im.src = url; });
+}
+function leerBlob(url) { // funciona con file:// cuando el lanzador abre Chrome con --allow-file-access-from-files
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'blob';
+    x.onload = () => (x.status === 200 || x.status === 0) && x.response && x.response.size ? res(x.response) : rej(new Error('vacío'));
+    x.onerror = () => rej(new Error('no se pudo leer ' + url)); x.send();
+  });
+}
+async function convertirHeic(it) {
+  if (it.convirtiendo) return it.convirtiendo;
+  it.convirtiendo = (async () => {
+    try { await cargarImagen(it.url); it.listo = true; return; } catch (e) {} // Safari las abre directamente
+    if (!window.heic2any) throw new Error('falta heic2any.min.js');
+    let jpg = await heic2any({ blob: await leerBlob(it.url), toType: 'image/jpeg', quality: 0.9 });
+    if (Array.isArray(jpg)) jpg = jpg[0];
+    if (it.url.startsWith('blob:')) URL.revokeObjectURL(it.url);
+    it.url = URL.createObjectURL(jpg); urlsTemporales.push(it.url);
+    it.listo = true;
+  })();
+  return it.convirtiendo;
+}
+/* Decodifica y reduce la imagen fuera del hilo principal: una foto de 12 MP se queda en el tamaño que se ve */
+async function bitmapDe(url, maxW, maxH) {
+  const im = await cargarImagen(url);
+  try { await im.decode(); } catch (e) {}
+  let w = im.naturalWidth, h = im.naturalHeight;
+  if (!w || !h) { w = 1600; h = 1000; }
+  const s = Math.min(1, maxW / w, maxH / h);
+  const rw = Math.max(1, Math.round(w * s)), rh = Math.max(1, Math.round(h * s));
+  let bmp = null;
+  if (window.createImageBitmap) { try { bmp = await createImageBitmap(im, { resizeWidth: rw, resizeHeight: rh, resizeQuality: 'high' }); } catch (e) {} }
+  if (!bmp) { const c = document.createElement('canvas'); c.width = rw; c.height = rh; c.getContext('2d').drawImage(im, 0, 0, rw, rh); bmp = c; }
+  im.removeAttribute('src');
+  return { bmp, w, h };
+}
+async function visual(it, maxW, maxH) {
+  if (it.heic && !it.listo) await convertirHeic(it);
+  const { bmp, w, h } = await bitmapDe(it.url, maxW, maxH);
+  if (bmp instanceof HTMLCanvasElement) return { canvas: bmp, w, h };
+  const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+  c.getContext('2d').drawImage(bmp, 0, 0); bmp.close && bmp.close();
+  return { canvas: c, w, h };
+}
+
+/* ---------- miniaturas para el fondo ---------- */
+const TAM_MINI = 260;
+async function miniaturaImagen(it) {
+  if (it.heic && !it.listo) await convertirHeic(it);
+  const { bmp, w, h } = await bitmapDe(it.url, TAM_MINI, TAM_MINI);
+  it.w = w; it.h = h; it.thumb = bmp;
+}
+function miniaturaVideo(it) {
+  return new Promise(res => {
+    const v = document.createElement('video');
+    v.muted = true; v.preload = 'auto'; v.playsInline = true;
+    const fin = () => { v.removeAttribute('src'); v.load(); res(); };
+    const t = setTimeout(fin, 8000);
+    v.onloadedmetadata = () => { v.currentTime = Math.min(2, (v.duration || 4) * 0.15); };
+    v.onseeked = () => {
+      try { const s = Math.min(1, TAM_MINI / Math.max(v.videoWidth, v.videoHeight)); const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(v.videoWidth * s)); c.height = Math.max(1, Math.round(v.videoHeight * s));
+        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); it.thumb = c; } catch (e) {}
+      clearTimeout(t); fin(); };
+    v.onerror = () => { clearTimeout(t); it.roto = true; fin(); };
+    v.src = it.url;
+  });
+}
+function intercalar(listas) {
+  const out = [], max = Math.max(0, ...listas.map(l => l.length));
+  for (let i = 0; i < max; i++) for (const l of listas) if (l[i]) out.push(l[i]);
+  return out;
+}
+async function generarMiniaturas(gen) {
+  const normales = intercalar(paneles.map(p => p.items.filter(i => !i.heic)));
+  const heics = intercalar(paneles.map(p => p.items.filter(i => i.heic)));
+  let avisado = false;
+  const trabajador = async cola => {
+    while (cola.length && gen === generacion) {
+      const it = cola.shift();
+      try {
+        it.type === 'img' ? await miniaturaImagen(it) : await miniaturaVideo(it);
+        if (it.thumb && gen === generacion) it.panel.thumbs.push(it.thumb);
+      } catch (e) {
+        it.roto = true; console.warn(it.name, e);
+        if (it.heic && !avisado) { avisado = true; aviso('Algunas fotos .heic no se pudieron abrir. Usa INICIAR o "Elegir carpeta".', 8000); }
+      }
+    }
+  };
+  // las .heic se convierten de a una (son pesadas) y se suman a la secuencia cuando quedan listas
+  const h = trabajador(heics);
+  await Promise.all([trabajador(normales), trabajador(normales)]);
+  await h;
+}
+
+/* ---------- efectos (sin desenfoques animados: son lo más pesado para la tarjeta de video) ---------- */
+const P = 'perspective(1400px) ';
+const ENTRADAS = {
+  zoom: () => [{ opacity: 0, transform: P + 'scale(1.35)' }, { opacity: 1, transform: P + 'scale(1)' }],
+  deslizar: () => { const s = pick([-1, 1]); return [{ opacity: 0, transform: `${P}translateX(${s * 90}cqw) rotate(${s * 10}deg)` }, { opacity: 1, transform: `${P}translateX(0) rotate(0deg)` }]; },
+  subir: () => [{ opacity: 0, transform: P + 'translateY(80cqh) scale(.9)' }, { opacity: 1, transform: P + 'translateY(0) scale(1)' }],
+  voltear: () => [{ opacity: 0, transform: P + 'rotateY(-100deg)' }, { opacity: 1, transform: P + 'rotateY(0deg)' }],
+  caer: () => [{ transform: P + 'translateY(-120cqh) rotate(-16deg)' }, { transform: P + 'translateY(3cqh) rotate(2deg)', offset: .78 }, { transform: P + 'translateY(0) rotate(0deg)' }],
+  iris: () => [{ clipPath: 'circle(0% at 50% 50%)', transform: P + 'scale(1.08)' }, { clipPath: 'circle(75% at 50% 50%)', transform: P + 'scale(1)' }],
+  cortina: () => [{ clipPath: pick(['inset(0 100% 0 0)', 'inset(0 0 0 100%)', 'inset(100% 0 0 0)', 'inset(0 0 100% 0)']) }, { clipPath: 'inset(0 0 0 0)' }],
+  girar: () => [{ opacity: 0, transform: P + 'rotate(-220deg) scale(.08)' }, { opacity: 1, transform: P + 'rotate(0deg) scale(1)' }],
+  profundidad: () => [{ opacity: 0, transform: P + 'translateZ(-1100px) rotateX(38deg)' }, { opacity: 1, transform: P + 'translateZ(0px) rotateX(0deg)' }],
+};
+const SALIDAS = {
+  alejar: () => [{ opacity: 1, transform: P + 'scale(1)' }, { opacity: 0, transform: P + 'scale(.7)' }],
+  deslizar: () => { const s = pick([-1, 1]); return [{ opacity: 1, transform: `${P}translateX(0) rotate(0deg)` }, { opacity: 0, transform: `${P}translateX(${s * 100}cqw) rotate(${s * 12}deg)` }]; },
+  voltear: () => [{ opacity: 1, transform: P + 'rotateY(0deg)' }, { opacity: 0, transform: P + 'rotateY(100deg)' }],
+  caer: () => [{ transform: P + 'translateY(0) rotate(0deg)' }, { transform: P + 'translateY(130cqh) rotate(18deg)' }],
+  iris: () => [{ clipPath: 'circle(75% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)' }],
+  disolver: () => [{ opacity: 1, transform: P + 'scale(1)' }, { opacity: 0, transform: P + 'scale(1.15)' }],
+};
+
+const CAPAS = [
+  { tam: 0.10, alfa: 0.13, vel: 10, prof: 0.25, cuantas: 40 },
+  { tam: 0.15, alfa: 0.19, vel: 20, prof: 0.55, cuantas: 26 },
+  { tam: 0.21, alfa: 0.27, vel: 34, prof: 1.00, cuantas: 15 },
+];
+
+/* ================= PANEL: una galería completa ================= */
+class Panel {
+  constructor(cfg, entradas, nombre) {
+    this.cfg = cfg; this.nombre = nombre;
+    this.items = []; this.thumbs = [];
+    let logoUrl = null, logoProf = 99;
+    for (const e of entradas) {
+      const x = ext(e.name);
+      if (esLogo(e.name)) { const d = e.name.split('/').length; if (d < logoProf) { logoProf = d; logoUrl = e.url; } continue; }
+      if (EXT_IMG.includes(x)) this.items.push({ name: e.name, url: e.url, type: 'img', heic: EXT_HEIC.includes(x), listo: !EXT_HEIC.includes(x), panel: this });
+      else if (EXT_VID.includes(x)) this.items.push({ name: e.name, url: e.url, type: 'video', listo: true, panel: this });
+    }
+    const el = this.el = document.createElement('div');
+    el.className = 'panel';
+    el.innerHTML = '<canvas class="amb"></canvas><canvas class="amb"></canvas><canvas class="bg"></canvas>' +
+      '<div class="velo"></div><div class="escena"></div><img class="logo" alt=""><div class="web"></div>';
+    this.amb = [...el.querySelectorAll('.amb')]; this.ambTurno = 0;
+    this.amb.forEach(c => { c.width = 40; c.height = 24; });
+    this.bg = el.querySelector('.bg'); this.ctx = this.bg.getContext('2d');
+    this.escena = el.querySelector('.escena');
+    const logo = el.querySelector('.logo');
+    if (logoUrl) { logo.src = logoUrl; logo.classList.add(cfg.posicionLogo || 'arriba-derecha'); } else logo.remove();
+    const web = el.querySelector('.web'), lineas = cfg.textoWeb || [];
+    if (lineas.length) {
+      web.classList.add(cfg.posicionTexto || 'abajo-izquierda');
+      lineas.forEach((t, i) => { const s = document.createElement('span'); s.className = lineas.length === 1 ? 'l2' : 'l' + Math.min(i + 1, 2); s.textContent = t; web.appendChild(s); });
+    } else web.remove();
+    document.body.insertBefore(el, $('#aviso'));
+
+    this.W = 1; this.H = 1; this.fichas = [];
+    this.tiempo = 0; this.angFlujo = rnd(0, Math.PI * 2);
+    this.atenuacion = 1; this.atenuacionObjetivo = 1;
+    this.saltar = false; this.dir = 1; this.videoActual = null;
+    this.pasos = []; this.pos = 0; this.cache = null;
+  }
+
+  ubicar(x, y, w, h) {
+    Object.assign(this.el.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+    this.W = w; this.H = h;
+    this.bg.width = w; this.bg.height = h;   // resolución 1:1 a propósito: el fondo es tenue y así pesa la mitad o menos
+    const k = (w * h) / Math.pow(Math.max(w, h), 2);
+    this.fichas = [];
+    CAPAS.forEach((capa, ci) => { const n = Math.round(k * capa.cuantas) + 3; for (let i = 0; i < n; i++) this.fichas.push(this.nuevaFicha(ci)); });
+  }
+  nuevaFicha(ci) {
+    return { capa: ci, x: rnd(-0.1, 1.1) * this.W, y: rnd(-0.1, 1.1) * this.H, rot: rnd(-12, 12), vrot: rnd(-2, 2),
+      idx: Math.floor(Math.random() * 1e6), oculta: false, escala: rnd(0.8, 1.2), it: null };
+  }
+  imgFicha(f) { return f.it && f.it.thumb ? f.it.thumb : (this.thumbs.length ? this.thumbs[f.idx % this.thumbs.length] : null); }
+  rectFicha(f) {
+    const img = this.imgFicha(f), p = CAPAS[f.capa].prof;
+    const base = CAPAS[f.capa].tam * Math.max(this.W, this.H) * f.escala;
+    let w = base, h = base * 0.7;
+    if (img) { const r = img.width / img.height; if (r >= 1) { w = base; h = base / r; } else { w = base * r; h = base; } }
+    return { x: f.x + Math.sin(this.tiempo * 0.07) * 60 * p, y: f.y + Math.cos(this.tiempo * 0.05) * 40 * p, w, h, rot: f.rot, img };
+  }
+  dibujar(dt) {
+    const ctx = this.ctx, W = this.W, H = this.H;
+    if (!pausado) { this.tiempo += dt; this.angFlujo += dt * 0.03; }
+    this.atenuacion += (this.atenuacionObjetivo - this.atenuacion) * Math.min(1, dt * 2);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+    if (!this.thumbs.length) return;
+    const fx = Math.cos(this.angFlujo), fy = Math.sin(this.angFlujo) * 0.6, m = 0.25 * Math.max(W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (const f of this.fichas) {
+      const capa = CAPAS[f.capa];
+      if (!pausado) {
+        f.x += fx * capa.vel * dt; f.y += fy * capa.vel * dt; f.rot += f.vrot * dt;
+        let salio = true;
+        if (f.x > W + m) { f.x = -m; f.y = rnd(0, H); } else if (f.x < -m) { f.x = W + m; f.y = rnd(0, H); }
+        else if (f.y > H + m) { f.y = -m; f.x = rnd(0, W); } else if (f.y < -m) { f.y = H + m; f.x = rnd(0, W); } else salio = false;
+        if (salio && !f.oculta) { f.it = null; f.idx = Math.floor(Math.random() * 1e6); }
+      }
+      if (f.oculta) continue;
+      const r = this.rectFicha(f); if (!r.img) continue;
+      const a = r.rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+      ctx.globalAlpha = Math.min(1, capa.alfa * AJUSTES.opacidadFondo * this.atenuacion);
+      ctx.setTransform(c, s, -s, c, r.x, r.y);
+      const b = Math.max(2, r.w * 0.025);
+      ctx.fillRect(-r.w / 2 - b, -r.h / 2 - b, r.w + b * 2, r.h + b * 2);
+      ctx.drawImage(r.img, -r.w / 2, -r.h / 2, r.w, r.h);
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  }
+  reclutarFicha(it) {
+    if (!it.thumb) return null;
+    const cand = this.fichas.filter(f => f.capa >= 1 && !f.oculta && this.imgFicha(f)).filter(f => {
+      const r = this.rectFicha(f); return r.x > this.W * 0.1 && r.x < this.W * 0.9 && r.y > this.H * 0.1 && r.y < this.H * 0.9;
+    });
+    if (!cand.length) return null;
+    const f = pick(cand); f.it = it; f.oculta = true; return f;
+  }
+  ambiente(it) {
+    const sig = this.amb[this.ambTurno % 2], ant = this.amb[(this.ambTurno + 1) % 2]; this.ambTurno++;
+    if (it && it.thumb) {   // lienzo diminuto estirado: el desenfoque sale gratis, sin filtros CSS
+      const c = sig.getContext('2d'); c.clearRect(0, 0, 40, 24); c.filter = 'blur(2px)';
+      c.drawImage(it.thumb, -4, -4, 48, 32); c.filter = 'none';
+      sig.style.opacity = 0.38;
+    }
+    ant.style.opacity = 0;
+  }
+
+  /* --- tiempos que se pueden interrumpir con las flechas --- */
+  esperar(ms) {
+    return new Promise(res => {
+      let resto = ms, ultimo = performance.now();
+      const tick = () => { const ahora = performance.now(); if (!pausado) resto -= ahora - ultimo; ultimo = ahora;
+        if (resto <= 0 || this.saltar) res(); else setTimeout(tick, 50); };
+      tick();
+    });
+  }
+  animar(el, frames, ms, easing = 'cubic-bezier(.2,.8,.2,1)', saltable = false) {
+    const a = el.animate(frames, { duration: ms, easing, fill: 'forwards' });
+    if (!saltable) return a.finished.catch(() => {});
+    return Promise.race([a.finished.catch(() => {}), this.esperarHastaSalto(ms + 300)]).then(() => { try { a.finish(); } catch (e) {} });
+  }
+  esperarHastaSalto(maxMs) {
+    return new Promise(res => { const t0 = performance.now(); const t = () => (this.saltar || performance.now() - t0 > maxMs ? res() : setTimeout(t, 50)); t(); });
+  }
+  navegar(d) { this.dir = d; this.saltar = true; }
+
+  keyframesFicha(el, f, haciaFondo) {
+    const r = this.rectFicha(f), s = r.w / el.offsetWidth;
+    const desde = { transform: `${P}translate(${r.x - this.W / 2}px, ${r.y - this.H / 2}px) rotate(${r.rot}deg) scale(${s})`, opacity: 0.3 };
+    const hasta = { transform: `${P}translate(0px, 0px) rotate(0deg) scale(1)`, opacity: 1 };
+    return haciaFondo ? [hasta, desde] : [desde, hasta];
+  }
+  crearSlide(media, w, h, polaroid) {
+    const el = document.createElement('div');
+    el.className = 'slide' + (polaroid ? ' polaroid' : '');
+    const marco = document.createElement('div'); marco.className = 'marco';
+    marco.appendChild(media); el.appendChild(marco);
+    el.style.width = w + 'px'; el.style.height = h + 'px';
+    el.style.marginLeft = -w / 2 + 'px'; el.style.marginTop = -h / 2 + 'px';
+    this.escena.appendChild(el);
+    return el;
+  }
+  async entrar(el, it) {
+    const f = Math.random() < 0.35 ? this.reclutarFicha(it) : null;
+    if (f) { await this.animar(el, this.keyframesFicha(el, f, false), 1500, undefined, true); return f; }
+    const n = pick(Object.keys(ENTRADAS));
+    await this.animar(el, ENTRADAS[n](), n === 'caer' ? 1500 : 1300, n === 'caer' ? 'cubic-bezier(.3,.6,.4,1)' : undefined, true);
+    return null;
+  }
+  async salir(el, ficha) {
+    const rapido = this.saltar;
+    if (ficha && !rapido && Math.random() < 0.6) {
+      await this.animar(el, this.keyframesFicha(el, ficha, true), 1300, 'cubic-bezier(.6,0,.4,1)');
+    } else {
+      const n = pick(Object.keys(SALIDAS));
+      await this.animar(el, SALIDAS[n](), rapido ? 550 : 1000, 'cubic-bezier(.6,0,.8,.4)');
+    }
+    if (ficha) ficha.oculta = false;
+    el.remove();
+  }
+
+  /* --- contenido --- */
+  maxVisual(fr = AJUSTES.tamañoMaximo) { return [Math.round(this.W * fr * DPR_IMG * 1.12), Math.round(this.H * fr * DPR_IMG * 1.12)]; }
+  obtenerVisual(it) {
+    if (this.cache && this.cache.it === it) { const p = this.cache.p; this.cache = null; return p; }
+    const [mw, mh] = this.maxVisual(); return visual(it, mw, mh);
+  }
+  precargar() {   // deja lista la siguiente imagen mientras se ve la actual
+    const sig = this.pasos[this.pos + 1];
+    if (!sig || sig.tipo !== 'img' || sig.it.roto || (this.cache && this.cache.it === sig.it)) return;
+    const [mw, mh] = this.maxVisual();
+    const p = visual(sig.it, mw, mh); p.catch(() => {});
+    this.cache = { it: sig.it, p };
+  }
+  async mostrarImagen(it, gen) {
+    const { canvas, w, h } = await this.obtenerVisual(it);
+    if (gen !== generacion) return;
+    const k = AJUSTES.tamañoMaximo, t = ajustar(w, h, this.W * k, this.H * k);
+    const el = this.crearSlide(canvas, t.w, t.h, Math.random() < 0.15);
+    this.ambiente(it);
+    this.precargar();
+    const total = AJUSTES.segundosPorImagen * 1000, dx = rnd(-2.5, 2.5), dy = rnd(-2.5, 2.5);
+    canvas.animate([{ transform: 'scale(1)' }, { transform: `scale(1.09) translate(${dx}%, ${dy}%)` }],
+      { duration: total + 2500, easing: 'ease-in-out', fill: 'forwards' });
+    const ficha = await this.entrar(el, it);
+    await this.esperar(total);
+    await this.salir(el, ficha);
+  }
+  async mostrarCollage(grupo, gen) {
+    const vertical = this.H > this.W, els = [];
+    this.ambiente(grupo[0]);
+    for (let i = 0; i < grupo.length && !this.saltar; i++) {
+      const it = grupo[i];
+      const [mw, mh] = vertical ? [this.W * 0.75 * DPR_IMG, this.H * 0.3 * DPR_IMG] : [this.W * 0.32 * DPR_IMG, this.H * 0.6 * DPR_IMG];
+      let v; try { v = await visual(it, mw, mh); } catch (e) { it.roto = true; continue; }
+      if (gen !== generacion) return;
+      const t = vertical ? ajustar(v.w, v.h, this.W * 0.72, this.H * 0.28) : ajustar(v.w, v.h, this.W * 0.3, this.H * 0.58);
+      const el = this.crearSlide(v.canvas, t.w, t.h, true);
+      const pos = (i - 1) * (vertical ? this.H * 0.3 : this.W * 0.31);
+      const ox = vertical ? rnd(-this.W * 0.06, this.W * 0.06) : pos, oy = vertical ? pos : rnd(-this.H * 0.06, this.H * 0.06);
+      const rot = rnd(-8, 8);
+      el.style.zIndex = 10 + i;
+      this.animar(el, [
+        { transform: `${P}translate(${ox}px, ${oy - this.H * 1.2}px) rotate(${rot - 25}deg)` },
+        { transform: `${P}translate(${ox}px, ${oy + this.H * 0.02}px) rotate(${rot + 3}deg)`, offset: .8 },
+        { transform: `${P}translate(${ox}px, ${oy}px) rotate(${rot}deg)` }], 1400, 'cubic-bezier(.3,.6,.4,1)');
+      els.push({ el, ox, oy, rot });
+      await this.esperar(450);
+    }
+    await this.esperar(AJUSTES.segundosPorImagen * 1000 + 1200);
+    const ms = this.saltar ? 550 : 1100;
+    await Promise.all(els.map(({ el, ox, oy, rot }, i) => pausaReal(i * (this.saltar ? 60 : 150)).then(() => {
+      const a = rnd(0, Math.PI * 2), d = Math.max(this.W, this.H) * 1.2;
+      return this.animar(el, [{ transform: `${P}translate(${ox}px, ${oy}px) rotate(${rot}deg)`, opacity: 1 },
+        { transform: `${P}translate(${ox + Math.cos(a) * d}px, ${oy + Math.sin(a) * d}px) rotate(${rot + rnd(-60, 60)}deg)`, opacity: 0.6 }],
+        ms, 'cubic-bezier(.6,0,.8,.4)').then(() => el.remove());
+    })));
+  }
+  async mostrarVideo(it, gen) {
+    const v = document.createElement('video');
+    v.playsInline = true; v.preload = 'auto'; v.volume = AJUSTES.volumenVideos;
+    const otroConSonido = paneles.some(o => o !== this && o.videoActual && !o.videoActual.muted);
+    v.muted = sonidoBloqueado || otroConSonido;
+    v.src = it.url;
+    const listo = await Promise.race([
+      new Promise(r => { v.onloadeddata = () => r(true); v.onerror = () => r(false); }),
+      pausaReal(10000).then(() => false)]);
+    if (!listo || !v.videoWidth || gen !== generacion) { if (gen === generacion) it.roto = true; v.removeAttribute('src'); v.load(); return; }
+    const k = Math.min(0.92, AJUSTES.tamañoMaximo + 0.06);
+    const t = ajustar(v.videoWidth, v.videoHeight, this.W * k, this.H * k);
+    const el = this.crearSlide(v, t.w, t.h, false);
+    this.ambiente(it);
+    this.atenuacionObjetivo = 0.45;
+    this.videoActual = v;
+    try { await v.play(); }
+    catch (e) {
+      v.muted = true; try { await v.play(); } catch (e2) {}
+      if (!otroConSonido && !sonidoBloqueado) { sonidoBloqueado = true; aviso('Haz clic o pulsa M para activar el sonido', 6000); }
+    }
+    actualizarMusica();
+    const ficha = await this.entrar(el, it);
+    await new Promise(res => {
+      let resto = ((v.duration && isFinite(v.duration)) ? v.duration : 120) * 1000 + 8000, ultimo = performance.now();
+      const vigilar = () => {
+        const ahora = performance.now(); if (!pausado) resto -= ahora - ultimo; ultimo = ahora;
+        if (this.saltar || v.ended || v.error || gen !== generacion || resto <= 0) res(); else setTimeout(vigilar, 100);
+      };
+      vigilar();
+    });
+    this.atenuacionObjetivo = 1;
+    this.videoActual = null;
+    actualizarMusica();
+    await this.salir(el, ficha);
+    v.pause(); v.removeAttribute('src'); v.load();
+  }
+
+  /* --- secuencia --- */
+  armar() {
+    const imgs = this.items.filter(i => i.type === 'img' && !i.roto && i.listo);
+    const vids = this.items.filter(i => i.type === 'video' && !i.roto);
+    if (AJUSTES.mezclar) { shuffle(imgs); shuffle(vids); }
+    const pasos = [];
+    let cuenta = 0;
+    for (let i = 0; i < imgs.length; i++) {
+      cuenta++;
+      if (AJUSTES.collageCada > 0 && cuenta % AJUSTES.collageCada === 0 && i + 2 < imgs.length) {
+        pasos.push({ tipo: 'collage', grupo: [imgs[i], imgs[i + 1], imgs[i + 2]] }); i += 2;
+      } else pasos.push({ tipo: 'img', it: imgs[i] });
+    }
+    vids.forEach((v, k) => {   // videos repartidos de forma pareja entre las imágenes
+      const pos = Math.round((k + 1) * pasos.length / (vids.length + 1)) + k;
+      pasos.splice(Math.min(pos, pasos.length), 0, { tipo: 'video', it: v });
+    });
+    return pasos;
+  }
+  async bucle(gen) {
+    let saltosSeguidos = 0, ultimaDir = 1;
+    while (gen === generacion) {
+      if (this.pos < 0) this.pos = Math.max(0, this.pasos.length - 1);
+      if (!this.pasos.length || this.pos >= this.pasos.length) {
+        this.pasos = this.armar(); this.pos = 0; this.cache = null;
+        if (!this.pasos.length) {
+          if (this.items.some(i => i.heic && !i.listo && !i.roto)) { await pausaReal(1500); continue; }
+          return;   // galería sin nada que mostrar: queda solo el fondo
+        }
+      }
+      const p = this.pasos[this.pos];
+      const roto = p.tipo === 'collage' ? p.grupo.every(i => i.roto) : p.it.roto;
+      if (roto) {
+        if (++saltosSeguidos > this.pasos.length + 1) { saltosSeguidos = 0; this.pasos = []; await pausaReal(500); continue; }
+        this.pos += ultimaDir; continue;
+      }
+      // Dos videos a la vez saturan el equipo y mezclan el audio: si la otra galería tiene uno en curso, se adelanta una imagen.
+      if (p.tipo === 'video' && paneles.some(o => o !== this && o.videoActual)) {
+        const j = this.pasos.findIndex((q, k) => k > this.pos && q.tipo !== 'video');
+        if (j > 0) { [this.pasos[this.pos], this.pasos[j]] = [this.pasos[j], this.pasos[this.pos]]; continue; }
+        await pausaReal(1000); continue;
+      }
+      saltosSeguidos = 0;
+      this.dir = 1; this.saltar = false;
+      try {
+        if (p.tipo === 'img') await this.mostrarImagen(p.it, gen).catch(e => { console.warn(p.it.name, e); p.it.roto = true; });
+        else if (p.tipo === 'collage') await this.mostrarCollage(p.grupo, gen);
+        else await this.mostrarVideo(p.it, gen);
+      } catch (e) { console.warn(e); }
+      ultimaDir = this.dir;
+      this.saltar = false;
+      this.pos += this.dir;
+    }
+  }
+}
+
+/* ---------- reparto de la pantalla ---------- */
+function distribuir() {
+  const n = paneles.length, W = innerWidth, H = innerHeight;
+  if (!n) return;
+  const gap = n > 1 ? Math.max(2, Math.round(Math.min(W, H) * 0.004)) : 0;
+  const horizontal = W >= H;
+  paneles.forEach((p, i) => {
+    if (horizontal) { const w = (W - gap * (n - 1)) / n; p.ubicar(Math.round(i * (w + gap)), 0, Math.round(w), H); }
+    else { const h = (H - gap * (n - 1)) / n; p.ubicar(0, Math.round(i * (h + gap)), W, Math.round(h)); }
+  });
+}
+
+/* Un solo ciclo de dibujo para todos los fondos, a 30 cuadros (15 mientras suena un video) */
+let ultimoCuadro = 0;
+function cuadro(ahora) {
+  requestAnimationFrame(cuadro);
+  const intervalo = paneles.some(p => p.videoActual) ? 66 : 33;
+  if (ahora - ultimoCuadro < intervalo - 3) return;
+  const dt = ultimoCuadro ? Math.min(0.12, (ahora - ultimoCuadro) / 1000) : 0.033;
+  ultimoCuadro = ahora;
+  for (const p of paneles) p.dibujar(dt);
+}
+
+/* ---------- carpeta → galerías ---------- */
+function configurar(entradas) {
+  generacion++;
+  paneles.forEach(p => p.el.remove()); paneles = [];
+  detenerMusica();
+  canciones = entradas.filter(e => EXT_AUD.includes(ext(e.name)));
+  const esMedio = e => EXT_IMG.includes(ext(e.name)) || EXT_VID.includes(ext(e.name));
+  const grupos = (AJUSTES.galerias || []).map(g => {
+    const pref = String(g.carpeta || '').toLowerCase().replace(/\/+$/, '') + '/';
+    return { g, ents: entradas.filter(e => e.name.toLowerCase().startsWith(pref)) };
+  }).filter(x => x.ents.some(esMedio));
+  if (grupos.length >= 2) paneles = grupos.map(x => new Panel(x.g, x.ents, x.g.carpeta));
+  else paneles = [new Panel({ textoWeb: AJUSTES.textoWeb, posicionTexto: AJUSTES.posicionTexto, posicionLogo: AJUSTES.posicionLogo }, entradas, '')];
+  distribuir();
+}
+function urlDesdeRuta(ruta) { return ruta.split('/').map(encodeURIComponent).join('/'); }
+
+function desdeArchivos(lista) {
+  urlsTemporales.forEach(u => URL.revokeObjectURL(u)); urlsTemporales = [];
+  lista.sort((a, b) => a.name.localeCompare(b.name));
+  configurar(lista.map(f => { const url = URL.createObjectURL(f.file); urlsTemporales.push(url); return { name: f.name, url }; }));
+}
+async function leerDirectorio(handle, ruta = '') {
+  const salida = [];
+  for await (const [nombre, h] of handle.entries()) {
+    if (nombre.startsWith('.')) continue;
+    if (h.kind === 'file') salida.push({ name: ruta + nombre, file: await h.getFile() });
+    else salida.push(...await leerDirectorio(h, ruta + nombre + '/'));
+  }
+  return salida;
+}
+let usarSelectorClasico = false;
+function elegirCarpeta() {
+  // No pedir pantalla completa aquí: eso "gasta" el clic y el selector no abre.
+  if (window.showDirectoryPicker && !usarSelectorClasico) {
+    showDirectoryPicker({ id: 'stand', mode: 'read' })
+      .then(dir => { mostrarEstado('Leyendo la carpeta…'); return leerDirectorio(dir); })
+      .then(lista => { desdeArchivos(lista); listoParaComenzar(); })
+      .catch(e => {
+        if (e.name === 'AbortError') return;
+        console.warn(e); usarSelectorClasico = true;
+        mostrarEstado('Pulsa de nuevo "Elegir carpeta" para usar el selector alternativo.');
+      });
+  } else $('#inputCarpeta').click();
+}
+$('#inputCarpeta').addEventListener('change', e => {
+  const archivos = [...e.target.files]
+    .map(f => ({ name: (f.webkitRelativePath || f.name).split('/').slice(1).join('/') || f.name, file: f }))
+    .filter(f => !f.name.split('/').some(p => p.startsWith('.')));
+  e.target.value = '';
+  desdeArchivos(archivos);
+  listoParaComenzar();
+});
+$('#btnCarpeta').addEventListener('click', elegirCarpeta);
+$('#btnComenzar').addEventListener('click', () => { pantallaCompleta(); sonidoBloqueado = false; arrancar(); });
+
+function mostrarEstado(t) { $('#estado').innerHTML = t; }
+const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
+function listoParaComenzar() {
+  $('#inicio').classList.add('visible');
+  const total = paneles.reduce((s, p) => s + p.items.length, 0);
+  if (!total) { mostrarEstado('No encontré imágenes ni videos en esa carpeta. Elige otra.'); $('#btnComenzar').hidden = true; return; }
+  const partes = paneles.map(p => {
+    const ni = p.items.filter(i => i.type === 'img').length, nv = p.items.filter(i => i.type === 'video').length;
+    return (paneles.length > 1 ? `<b>${p.nombre}</b>: ` : '') + `${plural(ni, 'imagen', 'imágenes')} y ${plural(nv, 'video', 'videos')}` + (p.el.querySelector('.logo') ? ' + logo' : '');
+  });
+  if (canciones.length) partes.push(plural(canciones.length, 'canción', 'canciones'));
+  mostrarEstado((paneles.length > 1 ? 'Dos galerías lado a lado.<br>' : 'Encontré ') + partes.join(' · '));
+  $('#btnComenzar').hidden = false;
+  $('#btnComenzar').focus();
+}
+
+/* arrastrar y soltar una carpeta sobre la pantalla de inicio */
+async function leerEntrada(entrada, ruta = '') {
+  if (entrada.name.startsWith('.')) return [];
+  if (entrada.isFile) return [{ name: ruta + entrada.name, file: await new Promise((r, j) => entrada.file(r, j)) }];
+  const lector = entrada.createReader(), salida = [];
+  let lote;
+  do {
+    lote = await new Promise((r, j) => lector.readEntries(r, j));
+    for (const e of lote) salida.push(...await leerEntrada(e, ruta + entrada.name + '/'));
+  } while (lote.length);
+  return salida;
+}
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', async e => {
+  e.preventDefault();
+  const entradas = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (!entradas.length) return;
+  mostrarEstado('Leyendo…');
+  const lista = [];
+  for (const en of entradas) lista.push(...await leerEntrada(en));
+  if (entradas.length === 1 && entradas[0].isDirectory) lista.forEach(f => f.name = f.name.split('/').slice(1).join('/'));
+  desdeArchivos(lista);
+  listoParaComenzar();
+});
+
+function pantallaCompleta() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); }
+
+/* ---------- música de fondo ---------- */
+const musica = new Audio();
+musica.preload = 'auto';
+let listaMusica = [], posMusica = 0, animVolumen = null;
+function detenerMusica() { musica.pause(); musica.removeAttribute('src'); try { musica.load(); } catch (e) {} listaMusica = []; }
+function sonarCancion() {
+  if (!listaMusica.length) return;
+  musica.src = listaMusica[posMusica % listaMusica.length].url;
+  musica.play().catch(err => { if (err.name === 'NotAllowedError') { sonidoBloqueado = true; aviso('Haz clic o pulsa M para activar el sonido', 6000); } });
+}
+musica.addEventListener('ended', () => {
+  posMusica++;
+  if (posMusica >= listaMusica.length) { posMusica = 0; if (AJUSTES.mezclar && listaMusica.length > 1) shuffle(listaMusica); }
+  sonarCancion();
+});
+musica.addEventListener('error', () => { if (musica.getAttribute('src') && listaMusica.length > 1) { posMusica++; sonarCancion(); } });
+function iniciarMusica() {
+  if (!canciones.length) return;
+  listaMusica = AJUSTES.mezclar ? shuffle([...canciones]) : [...canciones];
+  posMusica = 0; musica.volume = AJUSTES.volumenMusica; musica.muted = false;
+  sonarCancion();
+}
+function fundirMusica(objetivo, ms = 1200) {
+  cancelAnimationFrame(animVolumen);
+  const desde = musica.volume, t0 = performance.now();
+  objetivo = Math.max(0, Math.min(1, objetivo));
+  (function paso(t) {
+    const k = Math.max(0, Math.min(1, (t - t0) / ms));
+    musica.volume = Math.max(0, Math.min(1, desde + (objetivo - desde) * k));
+    if (k < 1) animVolumen = requestAnimationFrame(paso);
+  })(t0);
+}
+function actualizarMusica() {
+  const conSonido = paneles.some(p => p.videoActual && !p.videoActual.muted && AJUSTES.volumenVideos > 0);
+  fundirMusica(conSonido ? AJUSTES.musicaDuranteVideos * AJUSTES.volumenMusica : AJUSTES.volumenMusica, conSonido ? 900 : 1500);
+}
+
+/* ---------- arranque ---------- */
+async function arrancar() {
+  $('#inicio').classList.remove('visible');
+  const gen = generacion;
+  distribuir();
+  if (!paneles.some(p => p.items.length)) { aviso('No encontré imágenes ni videos en la carpeta', 10000); $('#inicio').classList.add('visible'); return; }
+  const miniaturas = generarMiniaturas(gen);
+  await Promise.race([miniaturas, pausaReal(2500)]);
+  if (gen !== generacion) return;
+  if (!iniciado) { iniciado = true; requestAnimationFrame(cuadro); }
+  iniciarMusica();
+  // la segunda galería arranca medio turno después, para que no cambien las dos a la vez
+  paneles.forEach((p, i) => pausaReal(i * AJUSTES.segundosPorImagen * 500).then(() => p.bucle(gen)));
+}
+
+/* ---------- controles ---------- */
+function activarSonido() {
+  sonidoBloqueado = false; musica.muted = false;
+  const p = paneles.find(p => p.videoActual);
+  if (p) { p.videoActual.muted = false; p.videoActual.play().catch(() => {}); }
+  if (listaMusica.length && musica.paused && !pausado) musica.play().catch(() => {});
+  actualizarMusica();
+}
+function apagarSonido() {
+  sonidoBloqueado = true; musica.muted = true;
+  paneles.forEach(p => p.videoActual && (p.videoActual.muted = true));
+}
+function alternarPausa() {
+  pausado = !pausado;
+  document.getAnimations().forEach(a => { try { pausado ? a.pause() : a.play(); } catch (e) {} });
+  paneles.forEach(p => p.videoActual && (pausado ? p.videoActual.pause() : p.videoActual.play().catch(() => {})));
+  if (listaMusica.length) pausado ? musica.pause() : musica.play().catch(() => {});
+  aviso(pausado ? 'Pausa' : 'Reanudado', 1200);
+}
+addEventListener('click', e => { if (iniciado && !e.target.closest('#inicio')) { if (sonidoBloqueado) activarSonido(); pantallaCompleta(); } });
+addEventListener('keydown', e => {
+  if ($('#inicio').classList.contains('visible')) return;
+  const k = e.key.toLowerCase();
+  const izq = paneles[0], der = paneles[paneles.length - 1];
+  const nav = (lista, d) => { if (e.repeat || !lista[0]) return; if (pausado) alternarPausa(); lista.forEach(p => p.navegar(d)); };
+  switch (k) {
+    case ' ': e.preventDefault(); if (!e.repeat) alternarPausa(); break;
+    case 'arrowright': e.preventDefault(); nav(paneles, 1); break;
+    case 'arrowleft': e.preventDefault(); nav(paneles, -1); break;
+    case 'd': nav([izq], 1); break;
+    case 'a': nav([izq], -1); break;
+    case 'l': nav([der], 1); break;
+    case 'j': nav([der], -1); break;
+    case 'f': document.fullscreenElement ? document.exitFullscreen() : pantallaCompleta(); break;
+    case 'm': if (sonidoBloqueado) { activarSonido(); aviso('Sonido activado', 1500); } else { apagarSonido(); aviso('Sonido apagado', 1500); } break;
+    case 'o': elegirCarpeta(); break;
+  }
+});
+let tCursor;
+addEventListener('mousemove', () => { document.body.classList.remove('sin-cursor'); clearTimeout(tCursor); tCursor = setTimeout(() => document.body.classList.add('sin-cursor'), 2000); });
+let tResize;
+addEventListener('resize', () => { clearTimeout(tResize); tResize = setTimeout(distribuir, 150); });
+
+/* ---------- inicio ---------- */
+if (Array.isArray(window.MEDIA_LIST) && window.MEDIA_LIST.length) {
+  configurar(window.MEDIA_LIST.map(n => ({ name: n, url: urlDesdeRuta(n) })));
+  arrancar();
+} else {
+  $('#inicio').classList.add('visible');
+}
+</script>
+</body>
+</html>
